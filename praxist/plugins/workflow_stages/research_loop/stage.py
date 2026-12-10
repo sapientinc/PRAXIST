@@ -28,8 +28,10 @@ from praxist.plugins.workflow_stages.research_loop.provider_env import (
     DEEPSEEK_CLAUDE_DEFAULT_HAIKU_MODEL,
     DEEPSEEK_CLAUDE_DEFAULT_MODEL,
     DEEPSEEK_CLAUDE_SDK_BASE_URL,
+    NODECODE_CLAUDE_SDK_BASE_URL,
     OPENROUTER_CLAUDE_SDK_BASE_URL,
     ORCAROUTER_CLAUDE_SDK_BASE_URL,
+    normalize_nodecode_base_url,
     normalize_openrouter_base_url,
     normalize_orcarouter_base_url,
 )
@@ -486,6 +488,7 @@ def _provider_env(model_provider_ref: str) -> dict[str, str | None]:
         "ANTHROPIC_AUTH_TOKEN": None,
         "OPENROUTER_API_KEY": None,
         "ORCAROUTER_API_KEY": None,
+        "NODECODE_API_KEY": None,
         "OPENAI_API_KEY": None,
         "DEEPSEEK_API_KEY": None,
         CLOUDFLARE_KEY_VAR: None,
@@ -544,6 +547,24 @@ def _provider_env(model_provider_ref: str) -> dict[str, str | None]:
         else:
             updates["ANTHROPIC_AUTH_TOKEN"] = None
             updates["ORCAROUTER_API_KEY"] = None
+        return updates
+    if model_provider_ref == "model_provider:nodecode":
+        auth_token = os.environ.get("ANTHROPIC_AUTH_TOKEN") or os.environ.get("NODECODE_API_KEY")
+        base_url = normalize_nodecode_base_url(
+            os.environ.get("ANTHROPIC_BASE_URL")
+            or os.environ.get("NODECODE_BASE_URL")
+            or NODECODE_CLAUDE_SDK_BASE_URL
+        )
+        updates = {
+            **base,
+            "ANTHROPIC_BASE_URL": base_url,
+        }
+        if auth_token:
+            updates["ANTHROPIC_AUTH_TOKEN"] = auth_token
+            updates["NODECODE_API_KEY"] = auth_token
+        else:
+            updates["ANTHROPIC_AUTH_TOKEN"] = None
+            updates["NODECODE_API_KEY"] = None
         return updates
     if model_provider_ref == "model_provider:anthropic_messages":
         return {

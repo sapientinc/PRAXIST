@@ -128,6 +128,17 @@ SETUP_PROFILES: tuple[SetupProfile, ...] = (
         "requires an OrcaRouter API key entered only through the local masked prompt",
     ),
     SetupProfile(
+        "nodecode-api",
+        "Nodecode API",
+        "Nodecode Cyber v1 through claude_sdk",
+        "nodecode",
+        "claude_sdk",
+        "nodecode-cyber-v1",
+        True,
+        "provider_api_key",
+        "requires a Nodecode API key entered only through the local masked prompt",
+    ),
+    SetupProfile(
         "anthropic-api",
         "Anthropic API",
         "Anthropic Messages through claude_sdk",

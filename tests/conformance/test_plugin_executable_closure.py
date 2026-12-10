@@ -188,6 +188,15 @@ class PluginExecutableClosureTest(unittest.TestCase):
         self.assertEqual(manifest["provider"]["api_format"], "orcarouter")
         self.assertEqual(manifest["provider"]["default_model"], "orcarouter/auto")
 
+    def test_nodecode_manifest_records_model_contract(self) -> None:
+        manifest = yaml.safe_load(
+            Path.cwd()
+            .joinpath("praxist", "plugins", "model_providers", "nodecode", "plugin.yaml")
+            .read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["provider"]["api_format"], "openai_compatible")
+        self.assertEqual(manifest["provider"]["default_model"], "nodecode-cyber-v1")
+
     def test_cloudflare_manifest_records_model_contract(self) -> None:
         manifest = yaml.safe_load(
             Path.cwd()

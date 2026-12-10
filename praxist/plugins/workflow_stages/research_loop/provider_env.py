@@ -14,6 +14,8 @@ OPENROUTER_CLAUDE_SDK_BASE_URL = "https://openrouter.ai/api"
 OPENROUTER_OPENAI_COMPAT_BASE_URL = "https://openrouter.ai/api/v1"
 ORCAROUTER_CLAUDE_SDK_BASE_URL = "https://api.orcarouter.ai"
 ORCAROUTER_OPENAI_COMPAT_BASE_URL = "https://api.orcarouter.ai/v1"
+NODECODE_CLAUDE_SDK_BASE_URL = "https://api.nodecode.ai"
+NODECODE_OPENAI_COMPAT_BASE_URL = "https://api.nodecode.ai/v1"
 DEEPSEEK_CLAUDE_SDK_BASE_URL = "https://api.deepseek.com/anthropic"
 DEEPSEEK_CLAUDE_DEFAULT_MODEL = "deepseek-v4-pro[1m]"
 DEEPSEEK_CLAUDE_DEFAULT_HAIKU_MODEL = "deepseek-v4-flash"
@@ -48,6 +50,19 @@ def normalize_orcarouter_base_url(base_url: str) -> str:
     return cleaned
 
 
+def normalize_nodecode_base_url(base_url: str) -> str:
+    """Return the Nodecode base URL expected by Claude SDK transports.
+
+    The Nodecode OpenAI-compatible endpoint includes ``/v1``, while Claude SDK
+    appends ``/v1/messages`` to ``ANTHROPIC_BASE_URL``.
+    """
+
+    cleaned = str(base_url).rstrip("/")
+    if cleaned == NODECODE_OPENAI_COMPAT_BASE_URL:
+        return NODECODE_CLAUDE_SDK_BASE_URL
+    return cleaned
+
+
 def freeze_provider_env(model_provider_ref: str, env: Mapping[str, str]) -> dict[str, str | None]:
     """Capture the provider environment surface passed into research-loop runtimes."""
 
@@ -64,6 +79,7 @@ def freeze_provider_env(model_provider_ref: str, env: Mapping[str, str]) -> dict
         "CLAUDE_CODE_EFFORT_LEVEL": None,
         "OPENROUTER_API_KEY": None,
         "ORCAROUTER_API_KEY": None,
+        "NODECODE_API_KEY": None,
         "OPENAI_API_KEY": None,
         "DEEPSEEK_API_KEY": None,
         CLOUDFLARE_KEY_VAR: None,
@@ -108,6 +124,19 @@ def freeze_provider_env(model_provider_ref: str, env: Mapping[str, str]) -> dict
             "ANTHROPIC_BASE_URL": base_url,
             "ANTHROPIC_AUTH_TOKEN": auth_token,
             "ORCAROUTER_API_KEY": auth_token,
+        }
+    if model_provider_ref == "model_provider:nodecode":
+        base_url = normalize_nodecode_base_url(
+            env.get("ANTHROPIC_BASE_URL")
+            or env.get("NODECODE_BASE_URL")
+            or NODECODE_CLAUDE_SDK_BASE_URL
+        )
+        auth_token = env.get("ANTHROPIC_AUTH_TOKEN") or env.get("NODECODE_API_KEY")
+        return {
+            **base,
+            "ANTHROPIC_BASE_URL": base_url,
+            "ANTHROPIC_AUTH_TOKEN": auth_token,
+            "NODECODE_API_KEY": auth_token,
         }
     if model_provider_ref == "model_provider:anthropic_messages":
         return {

@@ -49,6 +49,7 @@ class CredentialResolver:
         ),
         ("OPENROUTER_API_KEY", "model_provider", "openrouter", "model_provider:openrouter"),
         ("ORCAROUTER_API_KEY", "model_provider", "orcarouter", "model_provider:orcarouter"),
+        ("NODECODE_API_KEY", "model_provider", "nodecode", "model_provider:nodecode"),
         (
             "OPENAI_API_KEY",
             "model_provider",

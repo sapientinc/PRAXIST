@@ -2947,6 +2947,7 @@ assets: []
             ("GROQ_API_KEY", "groq_alias", "model_provider:groq_alias"),
             ("MISTRAL_API_KEY", "mistral_alias", "model_provider:mistral_alias"),
             ("XAI_API_KEY", "xai_alias", "model_provider:xai_alias"),
+            ("NODECODE_API_KEY", "nodecode", "model_provider:nodecode"),
         )
         for env_key, provider, target_ref in cases:
             credential_set = CredentialResolver({env_key: "sk-test-redaction-000000"}).discover()
