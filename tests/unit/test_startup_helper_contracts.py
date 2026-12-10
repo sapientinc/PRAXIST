@@ -118,6 +118,22 @@ class StartupHelperContractsTest(unittest.TestCase):
                     "DEEPSEEK_API_KEY": "",
                     "OPENROUTER_API_KEY": "",
                     "ORCAROUTER_API_KEY": "",
+                    "NODECODE_API_KEY": "nodecode-key",
+                    "ANTHROPIC_API_KEY": "anthropic-key",
+                },
+                clear=False,
+            ):
+                self.assertEqual(
+                    startup.default_model_provider_for_task("task:x"),
+                    "model_provider:nodecode",
+                )
+            with patch.dict(
+                os.environ,
+                {
+                    "DEEPSEEK_API_KEY": "",
+                    "OPENROUTER_API_KEY": "",
+                    "ORCAROUTER_API_KEY": "",
+                    "NODECODE_API_KEY": "",
                     "ANTHROPIC_API_KEY": "anthropic-key",
                 },
                 clear=False,
@@ -212,6 +228,26 @@ class StartupHelperContractsTest(unittest.TestCase):
                     "model_provider:orcarouter", {"ORCAROUTER_API_KEY": "k"}
                 )["ORCAROUTER_API_KEY"],
                 "k",
+            )
+            self.assertEqual(
+                provider_env.freeze_provider_env(
+                    "model_provider:nodecode",
+                    {
+                        "NODECODE_BASE_URL": "https://api.nodecode.ai/v1",
+                        "NODECODE_API_KEY": "key",
+                    },
+                )["ANTHROPIC_BASE_URL"],
+                "https://api.nodecode.ai",
+            )
+            self.assertEqual(
+                provider_env.freeze_provider_env(
+                    "model_provider:nodecode", {"NODECODE_API_KEY": "k"}
+                )["NODECODE_API_KEY"],
+                "k",
+            )
+            self.assertEqual(
+                provider_env.normalize_nodecode_base_url("https://api.nodecode.ai/"),
+                "https://api.nodecode.ai",
             )
             self.assertEqual(
                 provider_env.freeze_provider_env(

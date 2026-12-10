@@ -18,6 +18,9 @@ class CoreFoundationTest(unittest.TestCase):
         self.assertNotIn("Bearer abcdefghijklmnop", redacted)
         self.assertNotIn("sk-test-redaction-000000", redacted)
         self.assertTrue({"bearer_token", "openai_style_key"}.issubset(set(hits)))
+        nc_redacted, nc_hits = redact_text("key sk-nc-testredaction-00000000")
+        self.assertNotIn("sk-nc-testredaction-00000000", nc_redacted)
+        self.assertIn("nodecode_key", nc_hits)
 
     def test_credential_resolver_never_exposes_raw_secret(self) -> None:
         resolver = CredentialResolver({"ANTHROPIC_API_KEY": "sk-test-redaction-000000"})

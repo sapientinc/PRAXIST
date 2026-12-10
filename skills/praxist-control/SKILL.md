@@ -391,7 +391,7 @@ Before `start`, verify runtime readiness without printing secrets:
 - Inspect `task.yaml.runtime_environment` for `venv`, `python`, `cwd`,
   `path_prepend`, and non-secret env requirements.
 - Check provider key presence by name only. Common keys are
-  `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, `ORCAROUTER_API_KEY`,
+  `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, `ORCAROUTER_API_KEY`, `NODECODE_API_KEY`,
   `CLOUDFLARE_API_KEY`, `ANTHROPIC_API_KEY`, and `OPENAI_API_KEY`. Cloudflare
   Workers AI also requires `CLOUDFLARE_ACCOUNT_ID` or a complete
   `CLOUDFLARE_BASE_URL`.

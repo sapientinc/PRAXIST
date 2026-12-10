@@ -26,6 +26,18 @@ class NormalizeModelForApiFormatTest(unittest.TestCase):
             "anthropic/claude-opus-4.7",
         )
 
+    def test_nodecode_strips_vendor_prefix_and_keeps_bare_model(self) -> None:
+        self.assertEqual(
+            modeling.normalize_model_for_provider("model_provider:nodecode", "nodecode-cyber-v1"),
+            "nodecode-cyber-v1",
+        )
+        self.assertEqual(
+            modeling.normalize_model_for_provider(
+                "model_provider:nodecode", "nodecode/nodecode-cyber-v1"
+            ),
+            "nodecode-cyber-v1",
+        )
+
     def test_orcarouter_keeps_vendor_prefix(self) -> None:
         self.assertEqual(
             modeling._normalize_model_for_api_format("anthropic/claude-opus-4.7", "orcarouter"),
@@ -294,6 +306,7 @@ class ProviderDefaultModelTest(unittest.TestCase):
             "model_provider:groq_alias": "openai/gpt-oss-20b",
             "model_provider:mistral_alias": "mistral-large-latest",
             "model_provider:xai_alias": "grok-4.6",
+            "model_provider:nodecode": "nodecode-cyber-v1",
         }
         for ref, expected in cases.items():
             with self.subTest(provider=ref):

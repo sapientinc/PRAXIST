@@ -62,6 +62,7 @@ class ProviderRoutingTest(unittest.TestCase):
         self.assertEqual(provider_name("model_provider:mistral_alias"), "mistral")
         self.assertEqual(provider_name("model_provider:xai_alias"), "xai")
         self.assertEqual(provider_name("model_provider:cloudflare"), "cloudflare")
+        self.assertEqual(provider_name("model_provider:nodecode"), "nodecode")
 
     def test_only_openai_uses_direct_responses_transport(self) -> None:
         self.assertFalse(needs_relay("openai"))
@@ -71,6 +72,7 @@ class ProviderRoutingTest(unittest.TestCase):
         self.assertTrue(needs_relay("mistral"))
         self.assertTrue(needs_relay("xai"))
         self.assertTrue(needs_relay("cloudflare"))
+        self.assertTrue(needs_relay("nodecode"))
 
     def test_provider_key_variables_are_explicit(self) -> None:
         self.assertEqual(provider_key_var("deepseek"), "DEEPSEEK_API_KEY")
@@ -79,6 +81,8 @@ class ProviderRoutingTest(unittest.TestCase):
         self.assertEqual(provider_key_var("mistral"), "MISTRAL_API_KEY")
         self.assertEqual(provider_key_var("xai"), "XAI_API_KEY")
         self.assertEqual(provider_key_var("cloudflare"), "CLOUDFLARE_API_KEY")
+        self.assertEqual(provider_key_var("nodecode"), "NODECODE_API_KEY")
+        self.assertEqual(provider_upstream("nodecode"), "https://api.nodecode.ai/v1")
         self.assertEqual(provider_key_var("unknown"), "OPENAI_API_KEY")
 
     def test_cloudflare_upstream_is_account_scoped_or_explicit(self) -> None:

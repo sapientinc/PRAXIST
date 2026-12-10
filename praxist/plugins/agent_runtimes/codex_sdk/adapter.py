@@ -127,6 +127,7 @@ _MODEL_CREDENTIAL_ENV_KEYS = frozenset(
         "GROQ_API_KEY",
         "MISTRAL_API_KEY",
         "MOONSHOT_API_KEY",
+        "NODECODE_API_KEY",
         "OPENAI_API_KEY",
         "OPENROUTER_API_KEY",
         "ORCAROUTER_API_KEY",

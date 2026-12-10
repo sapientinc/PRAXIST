@@ -415,6 +415,7 @@ class StageAndAgentCoverage95ContractsTest(unittest.TestCase):
             {
                 "OPENROUTER_API_KEY": "or-key",
                 "ORCAROUTER_API_KEY": "orca-key",
+                "NODECODE_API_KEY": "nodecode-key",
                 "ANTHROPIC_BASE_URL": "https://openrouter.ai/api/v1",
                 "ANTHROPIC_API_KEY": "anthropic-key",
                 "OPENAI_API_KEY": "openai-key",
@@ -438,6 +439,10 @@ class StageAndAgentCoverage95ContractsTest(unittest.TestCase):
             self.assertEqual(
                 stage._provider_env("model_provider:orcarouter")["ORCAROUTER_API_KEY"],
                 "orca-key",
+            )
+            self.assertEqual(
+                stage._provider_env("model_provider:nodecode")["NODECODE_API_KEY"],
+                "nodecode-key",
             )
             self.assertEqual(
                 stage._provider_env("model_provider:anthropic_messages")["ANTHROPIC_API_KEY"],
@@ -483,8 +488,12 @@ class StageAndAgentCoverage95ContractsTest(unittest.TestCase):
 
         with patch.dict(os.environ, {}, clear=True):
             orcarouter_env = stage._provider_env("model_provider:orcarouter")
+            nodecode_env = stage._provider_env("model_provider:nodecode")
         self.assertIsNone(orcarouter_env["ANTHROPIC_AUTH_TOKEN"])
         self.assertIsNone(orcarouter_env["ORCAROUTER_API_KEY"])
+        self.assertIsNone(nodecode_env["ANTHROPIC_AUTH_TOKEN"])
+        self.assertIsNone(nodecode_env["NODECODE_API_KEY"])
+        self.assertEqual(nodecode_env["ANTHROPIC_BASE_URL"], "https://api.nodecode.ai")
 
     def test_research_loop_stage_execute_resolve_success_and_unknown_usage(self) -> None:
         from praxist.plugins.workflow_stages.research_loop import stage
@@ -2449,6 +2458,21 @@ class CoreContractCoverage95Test(unittest.TestCase):
         self.assertEqual(scoped["OPENROUTER_API_KEY"], "openrouter-native-token")
         self.assertNotIn("OPENAI_API_KEY", scoped)
         self.assertEqual(scoped["PRAXIST_RUN_ID"], "run")
+
+        nc_env = {
+            "PRAXIST_MODEL_PROVIDER_REF": "model_provider:nodecode",
+            "ANTHROPIC_BASE_URL": "https://api.nodecode.ai/v1",
+            "ANTHROPIC_AUTH_TOKEN": "nc-tok",
+            "NODECODE_API_KEY": "nodecode-native-token",
+            "OPENAI_API_KEY": "must-not-leak",
+            "PRAXIST_RUN_ID": "run",
+        }
+        with patch.dict(os.environ, nc_env, clear=True):
+            nc_scoped = agent._scoped_legacy_provider_env()
+        self.assertEqual(nc_scoped["ANTHROPIC_BASE_URL"], "https://api.nodecode.ai")
+        self.assertEqual(nc_scoped["ANTHROPIC_AUTH_TOKEN"], "nc-tok")
+        self.assertEqual(nc_scoped["NODECODE_API_KEY"], "nodecode-native-token")
+        self.assertNotIn("OPENAI_API_KEY", nc_scoped)
 
         with patch.dict(
             os.environ,

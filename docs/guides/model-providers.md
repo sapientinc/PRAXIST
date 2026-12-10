@@ -8,6 +8,7 @@ Agent runtime plugins execute the agent loops.
 
 - `model_provider:openrouter` for OpenRouter-routed model names.
 - `model_provider:orcarouter` for OrcaRouter-routed model names.
+- `model_provider:nodecode` for [Nodecode Cyber v1](https://nodecode.ai/docs/cyber) (`https://api.nodecode.ai/v1` for Chat Completions and `https://api.nodecode.ai` for Anthropic Messages).
 - `model_provider:openai_compatible` for OpenAI-compatible endpoints.
 - `model_provider:anthropic_messages` for native Anthropic Messages style.
 - `model_provider:deepseek_alias` for DeepSeek-compatible aliases.
